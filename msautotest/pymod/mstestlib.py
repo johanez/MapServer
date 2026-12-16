@@ -30,6 +30,7 @@
 
 import os
 import string
+import subprocess
 import sys
 
 import pytest
@@ -552,6 +553,7 @@ def get_pytests(dirname):
             param = pytest.param(
                 os.path.join(dirname, map), out_file, command, id=id, marks=marks
             )
+            print(param)
             tests.append(param)
 
     return tests
@@ -568,7 +570,7 @@ def _run(map, out_file, command, extra_args):
     verbose = extra_args.getoption("verbose") >= 2
     renderer = extra_args.getoption("renderer")
     if renderer:
-        (resultbase, resultext) = os.path.splitext(out_file)
+        resultbase, resultext = os.path.splitext(out_file)
         if renderer in ("pdf", "svg", "gif"):
             out_file = "%s.%s" % (resultbase, renderer)
         else:
@@ -609,7 +611,9 @@ def _run(map, out_file, command, extra_args):
 
     # support for environment variables of type [ENV foo=bar] (repeatable)
     envir_keys = []
+    env_vars = {}
     while True:
+        print(command)
         begin = command.find("[ENV ")
         if begin == -1:
             break
@@ -617,7 +621,9 @@ def _run(map, out_file, command, extra_args):
         equal = command.find("=", begin)
         envirkey = command[begin + len("[ENV ") : equal]
         envirval = command[equal + 1 : end]
+        env_vars[envirkey] = envirval
         os.environ[envirkey] = envirval
+        print(envirkey, envirval)
         envir_keys.append(envirkey)
         command = command[:begin] + command[end + 1 :]
 
@@ -649,7 +655,7 @@ def _run(map, out_file, command, extra_args):
     command = command.replace("[LEGEND]", "legend")
     command = command.replace("[SCALEBAR]", "scalebar")
 
-    (command, strip_items) = collect_strip_requests(command)
+    command, strip_items = collect_strip_requests(command)
 
     # option to skip asan log output capturing for tests wanting to capture stderr in result file
     asan_skip_log = False
@@ -681,7 +687,8 @@ def _run(map, out_file, command, extra_args):
         print("")
         print(command)
 
-    os.system(command)
+    # os.system(command)
+    subprocess.call(command, shell=True, env=env_vars)
 
     if begin != -1 and end != -1 and begin < end:
         del os.environ["CONTENT_LENGTH"]
