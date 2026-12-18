@@ -898,7 +898,7 @@ static json getFeatureGeometry(shapeObj *shape, int precision,
 */
 static json getFeature(layerObj *layer, shapeObj *shape, gmlItemListObj *items,
                        gmlConstantListObj *constants, int geometry_precision,
-                       bool outputCrsAxisInverted) {
+                       bool outputCrsAxisInverted, bool includeGeometry) {
   int i;
   json feature; // empty (null)
 
@@ -947,14 +947,17 @@ static json getFeature(layerObj *layer, shapeObj *shape, gmlItemListObj *items,
     }
   }
 
-  // geometry
-  try {
-    json geometry =
-        getFeatureGeometry(shape, geometry_precision, outputCrsAxisInverted);
-    if (!geometry.is_null())
-      feature["geometry"] = std::move(geometry);
-  } catch (const std::runtime_error &) {
-    throw std::runtime_error("Error fetching geometry.");
+  if (includeGeometry) {
+    try {
+      json geometry =
+          getFeatureGeometry(shape, geometry_precision, outputCrsAxisInverted);
+      if (!geometry.is_null())
+        feature["geometry"] = std::move(geometry);
+    } catch (const std::runtime_error &) {
+      throw std::runtime_error("Error fetching geometry.");
+    }
+  } else {
+    feature["geometry"] = nullptr;
   }
 
   return feature;
@@ -2011,6 +2014,10 @@ static int processCollectionItemsRequest(mapObj *map, cgiRequestObj *request,
     }
 
     const int geometry_precision = getGeometryPrecision(map, layer);
+    const char *geometryType =
+        msOWSLookupMetadata(&(layer->metadata), "FOG", "geomtype");
+    // Only when the geometry type is explicitly "None" we do not include the geometry in the output.
+    const bool includeGeometry = strcasecmp(geometryType, "None") != 0;
 
     for (int i = 0; i < layer->resultcache->numresults; i++) {
       if (layer->resultcache->results[i].shape) {
@@ -2040,7 +2047,8 @@ static int processCollectionItemsRequest(mapObj *map, cgiRequestObj *request,
 
       try {
         json feature = getFeature(layer, &shape, items, constants,
-                                  geometry_precision, outputCrsAxisInverted);
+                                  geometry_precision, outputCrsAxisInverted,
+                                  includeGeometry);
         if (featureId) {
           response = std::move(feature);
         } else {

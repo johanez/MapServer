@@ -1,0 +1,40 @@
+{
+  "features": [
+    {
+      "geometry": null,
+      "id": "39",
+      "properties": {
+        "Area": 4608320923.49768,
+        "CTYONLY_": 2,
+        "Code": "LOTW",
+        "LASTMOD": "1976-07-04T12:00:00Z",
+        "Name": "Lake of the Woods",
+        "Perimiter": 388250.14572
+      },
+      "type": "Feature"
+    }
+  ],
+  "links": [
+    {
+      "href": "http://localhost/cgi-bin/mapserv/OGCAPI_TEST/ogcapi/collections/mn_counties_geomtype_none/items?f=json&limit=1&offset=0",
+      "rel": "self",
+      "title": "Items for this collection as GeoJSON",
+      "type": "application/geo+json"
+    },
+    {
+      "href": "http://localhost/cgi-bin/mapserv/OGCAPI_TEST/ogcapi/collections/mn_counties_geomtype_none/items?f=html&limit=1&offset=0",
+      "rel": "alternate",
+      "title": "Items for this collection as HTML",
+      "type": "text/html"
+    },
+    {
+      "href": "http://localhost/cgi-bin/mapserv/OGCAPI_TEST/ogcapi/collections/mn_counties_geomtype_none/items?f=json&limit=1&offset=1",
+      "rel": "next",
+      "title": "next page",
+      "type": "application/geo+json"
+    }
+  ],
+  "numberMatched": 117,
+  "numberReturned": 1,
+  "type": "FeatureCollection"
+}
