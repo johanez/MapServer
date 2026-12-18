@@ -8,12 +8,12 @@ sudo apt-get remove --purge postgresql* libpq-dev libpq5 cmake || /bin/true
 
 # Fix missing Kitware key issue
 sudo mkdir -p /etc/apt/keyrings
-curl -fsSL https://apt.kitware.com/keys/kitware-archive-latest.asc | sudo tee /etc/apt/keyrings/kitware-archive-latest.asc > /dev/null
-echo 'deb [signed-by=/etc/apt/keyrings/kitware-archive-latest.asc] https://apt.kitware.com/ubuntu noble main' | sudo tee /etc/apt/sources.list.d/kitware.list > /dev/null
+#curl -fsSL https://apt.kitware.com/keys/kitware-archive-latest.asc | sudo tee /etc/apt/keyrings/kitware-archive-latest.asc > /dev/null
+#echo 'deb [signed-by=/etc/apt/keyrings/kitware-archive-latest.asc] https://apt.kitware.com/ubuntu noble main' | sudo tee /etc/apt/sources.list.d/kitware.list > /dev/null
 
 # Add required repositories
-sudo add-apt-repository -y ppa:ubuntugis/ubuntugis-unstable
-sudo apt-add-repository -y 'deb https://apt.kitware.com/ubuntu/ noble main'
+#sudo add-apt-repository -y ppa:ubuntugis/ubuntugis-unstable
+#sudo apt-add-repository -y 'deb https://apt.kitware.com/ubuntu/ noble main'
 
 sudo apt-get update
 
@@ -37,14 +37,16 @@ echo "cmake version"
 cmake --version
 
 # upgrade to recent SWIG
-if [ ! -d "swig-git-master" ]; then
+repo_root=$(pwd)
+swig_source_dir="/tmp/mapserver-swig"
+if [ ! -d "$swig_source_dir" ]; then
     echo "Cloning SWIG repository..."
-    git clone https://github.com/swig/swig.git swig-git-master
+    git clone https://github.com/swig/swig.git "$swig_source_dir"
 else
-    echo "swig-git-master already exists, skipping clone."
+    echo "SWIG source already exists at $swig_source_dir, skipping clone."
 fi
 
-cd swig-git-master
+cd "$swig_source_dir"
 curl -fL --retry 5 --retry-all-errors --retry-delay 2 \
   -o pcre2-10.49.tar.gz \
   https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz
@@ -59,7 +61,7 @@ sudo ldconfig
 echo "SWIG version"
 swig -version
 
-cd ..
+cd "$repo_root"
 touch src/maplexer.l
 touch src/mapparser.y
 

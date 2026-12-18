@@ -1,0 +1,29 @@
+services:
+  mapserver-dev:
+    image: mapserver-dev
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+      args:
+        REPO_URL: ${REPO_URL:?Set REPO_URL in .devcontainer/.env}
+        APT_REPOSITORY: ${APT_REPOSITORY:?Set APT_REPOSITORY in .devcontainer/.env}
+        PYPI_REPOSITORY: ${PYPI_REPOSITORY:?Set PYPI_REPOSITORY in .devcontainer/.env}
+      secrets:
+        - netrc
+    environment:
+      NETRC: /run/secrets/netrc
+    working_dir: /workspace
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+      - type: bind
+        source: ./.netrc
+        target: /run/secrets/netrc
+    stdin_open: true
+    tty: true
+    command: bash
+
+secrets:
+  netrc:
+    file: ./.netrc
