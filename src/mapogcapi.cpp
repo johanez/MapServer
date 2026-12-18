@@ -947,6 +947,7 @@ static json getFeature(layerObj *layer, shapeObj *shape, gmlItemListObj *items,
     }
   }
 
+  // geometry
   if (includeGeometry) {
     try {
       json geometry =
@@ -2017,7 +2018,8 @@ static int processCollectionItemsRequest(mapObj *map, cgiRequestObj *request,
     const char *geometryType =
         msOWSLookupMetadata(&(layer->metadata), "FOG", "geomtype");
     // Only when the geometry type is explicitly "None" we exclude the geometry
-    const bool includeGeometry = strcasecmp(geometryType, "None") != 0;
+    const bool includeGeometry =
+        geometryType == nullptr || strcasecmp(geometryType, "None") != 0;
 
     for (int i = 0; i < layer->resultcache->numresults; i++) {
       if (layer->resultcache->results[i].shape) {
