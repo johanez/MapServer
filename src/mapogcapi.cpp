@@ -2016,7 +2016,7 @@ static int processCollectionItemsRequest(mapObj *map, cgiRequestObj *request,
     const int geometry_precision = getGeometryPrecision(map, layer);
     const char *geometryType =
         msOWSLookupMetadata(&(layer->metadata), "FOG", "geomtype");
-    // Only when the geometry type is explicitly "None" we do not include the geometry in the output.
+    // Only when the geometry type is explicitly "None" we exclude the geometry
     const bool includeGeometry = strcasecmp(geometryType, "None") != 0;
 
     for (int i = 0; i < layer->resultcache->numresults; i++) {
@@ -2046,9 +2046,9 @@ static int processCollectionItemsRequest(mapObj *map, cgiRequestObj *request,
       }
 
       try {
-        json feature = getFeature(layer, &shape, items, constants,
-                                  geometry_precision, outputCrsAxisInverted,
-                                  includeGeometry);
+        json feature =
+            getFeature(layer, &shape, items, constants, geometry_precision,
+                       outputCrsAxisInverted, includeGeometry);
         if (featureId) {
           response = std::move(feature);
         } else {
