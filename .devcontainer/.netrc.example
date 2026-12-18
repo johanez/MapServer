@@ -1,0 +1,3 @@
+machine your-artifactory.example.com
+login your-artifactory-username
+password your-artifactory-access-token

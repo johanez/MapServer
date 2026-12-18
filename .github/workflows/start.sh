@@ -30,9 +30,9 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     sudo locales tzdata software-properties-common python3-dev python3-venv python3-pip python3-setuptools git curl \
     apt-transport-https ca-certificates gnupg software-properties-common wget
 #install PHP 8.1
-DEBIAN_FRONTEND=noninteractive add-apt-repository ppa:ondrej/php -y
+#DEBIAN_FRONTEND=noninteractive add-apt-repository ppa:ondrej/php -y
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    sudo php8.1-dev php8.1-xml php8.1-mbstring && \
+    sudo php8.3-dev php8.3-xml php8.3-mbstring && \
     echo "$LANG UTF-8" > /etc/locale.gen && \
     dpkg-reconfigure --frontend=noninteractive locales && \
     update-locale LANG=$LANG
@@ -41,15 +41,15 @@ USER=root
 export USER
 
 # Install pyenv
-curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash
-export PATH="/root/.pyenv/bin:$PATH"
-eval "$(pyenv init -)"
-eval "$(pyenv virtualenv-init -)"
-# ensure python points to python3
-ln -s /usr/bin/python3 /usr/bin/python
-
-# set the global Python version
-pyenv global $PYTHON_VERSION
+#curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash
+#export PATH="/root/.pyenv/bin:$PATH"
+#eval "$(pyenv init -)"
+#eval "$(pyenv virtualenv-init -)"
+## ensure python points to python3
+#ln -s /usr/bin/python3 /usr/bin/python
+#
+## set the global Python version
+#pyenv global $PYTHON_VERSION
 
 cd "$WORK_DIR"
 
